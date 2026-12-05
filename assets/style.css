@@ -211,6 +211,9 @@ ul { padding: 0; list-style: none; }
 /* ---------- ARBEITEN ---------- */
 .work { padding-block: var(--section) clamp(96px, 10vw, 160px); }
 .work .case { margin-top: 0; }
+.work .case + .case { margin-top: clamp(96px, 10vw, 160px); }
+.case__media--tall { aspect-ratio: 3 / 4; }
+.case__media--tall img { width: 100%; height: 100%; object-fit: cover; }
 .work__para {
   font-size: var(--step-head);
   line-height: 1.3; color: var(--muted); max-width: 64em;
