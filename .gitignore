@@ -1,0 +1,22 @@
+# Nur die fertige Website wird veröffentlicht
+/*
+!/.gitignore
+!/index.html
+!/impressum.html
+!/datenschutz.html
+!/CNAME
+!/assets/
+.DS_Store
+
+# Nicht mehr verwendete Bilder und Hörproben
+/assets/img/budapest.jpg
+/assets/img/meer.jpg
+/assets/img/nico-studio.jpg
+/assets/img/park.jpg
+/assets/img/portrait.jpg
+/assets/img/powerplace.jpg
+/assets/img/regie-square.jpg
+/assets/img/session.jpg
+/assets/audio/gefangen-im-g.mp3
+/assets/audio/love-songs.mp3
+/assets/audio/zweifel.mp3
