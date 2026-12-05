@@ -295,6 +295,13 @@ a.work__name:hover .work__frame { transform: scale(1.6); }
 .photos--pair figure { aspect-ratio: 4 / 5; }
 .photos--pair figure:last-child img { object-position: 50% 70%; }
 
+.mentors { margin-top: 64px !important; }
+.mentors__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.mentors__list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 32px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.mentors__name { font-weight: 700; font-size: var(--step-head); letter-spacing: -0.035em; line-height: 1.1; }
+.mentors__note { color: var(--muted); }
+@media (max-width: 640px) { .mentors__list li { grid-template-columns: 1fr; } }
+
 /* ---------- KONTAKT ---------- */
 .contact {
   background: var(--field); color: var(--ink);
