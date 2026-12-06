@@ -96,59 +96,88 @@ document.querySelectorAll('.stagger').forEach(list => {
     letters = [...foot.children];
   }
 
-  let last = window.scrollY, shift = 0, vel = 0;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  // Maße nur bei Größenänderung messen, nicht in jedem Bild
+  let heroH = 0, vh = 0, max = 0;
+  const measure = () => {
+    vh = window.innerHeight;
+    heroH = hero ? hero.offsetHeight : 0;
+    max = document.documentElement.scrollHeight - vh;
+  };
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+
+  let last = window.scrollY, shift = 0, vel = 0, running = false, lastN = -1, lastFoot = -1;
+  const heroDone = { v: false };
 
   function frame() {
-    const y = window.scrollY, vh = window.innerHeight;
-    const max = document.documentElement.scrollHeight - vh;
+    const y = window.scrollY;
+    const dy = y - last;
+    last = y;
+
+    // Erst alles lesen ...
+    const paraR = para ? para.getBoundingClientRect() : null;
+    const parR = pars.map(el => el.getBoundingClientRect());
+    const footR = foot ? foot.getBoundingClientRect() : null;
+
+    // ... dann schreiben
     if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
 
     // Hero: Foto wächst, Text gleitet weg, Laufschrift zieht mit dem Scrollen an
-    if (hero) {
-      const p = clamp(y / hero.offsetHeight);
-      if (p < 1) {
-        hero.style.setProperty('--grow', (1 + p * 0.6).toFixed(4));
-        fade.forEach((el, i) => {
-          el.style.opacity = 1 - clamp(p * 1.8);
-          el.style.translate = '0 ' + (-p * (i === 2 ? 40 : 120)) + 'px';
-        });
-      }
-      vel += ((y - last) - vel) * 0.12;
+    vel += (dy - vel) * 0.12;
+    if (hero && y < heroH) {
+      const p = clamp(y / heroH);
+      hero.style.setProperty('--grow', (1 + p * 0.6).toFixed(3));
+      fade.forEach((el, i) => {
+        el.style.opacity = 1 - clamp(p * 1.8);
+        el.style.translate = '0 ' + (-p * (i === 2 ? 40 : 120)).toFixed(1) + 'px';
+      });
+      heroDone.v = false;
       shift -= vel * 0.6;
       tracks.forEach(t => {
         const half = t._half || (t._half = t.scrollWidth / 2);
         const x = half ? ((shift % half) - half) % half : 0;
-        t.style.translate = x + 'px 0';
+        t.style.translate = x.toFixed(1) + 'px 0';
       });
+    } else if (hero && !heroDone.v) {
+      hero.style.setProperty('--grow', '1.6');
+      fade.forEach(el => { el.style.opacity = 0; });
+      heroDone.v = true;
     }
-    last = y;
 
     // Projektnamen leuchten nacheinander auf
-    if (para) {
-      const r = para.getBoundingClientRect();
-      const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35));
-      const n = Math.round(p * names.length);
-      names.forEach((el, i) => el.classList.toggle('lit', i < n));
+    if (paraR) {
+      const n = Math.round(clamp((vh * 0.85 - paraR.top) / (paraR.height + vh * 0.35)) * names.length);
+      if (n !== lastN) { names.forEach((el, i) => el.classList.toggle('lit', i < n)); lastN = n; }
     }
 
-    // Parallaxe in Fotos
-    pars.forEach(el => {
-      const r = el.getBoundingClientRect();
+    // Parallaxe in Fotos, nur wenn sichtbar
+    pars.forEach((el, i) => {
+      const r = parR[i];
       if (r.bottom < 0 || r.top > vh) return;
       const p = clamp((vh - r.top) / (vh + r.height));
       el.style.setProperty('--py', ((0.5 - p) * r.height * 0.14).toFixed(1) + 'px');
     });
 
     // Footer-Name: Buchstaben steigen gestaffelt auf
-    if (foot) {
-      const r = foot.getBoundingClientRect();
-      const p = clamp((vh - r.top) / (r.height * 0.9));
-      letters.forEach((l, i) => l.style.setProperty('--fy', ((1 - clamp(p * 1.4 - i * 0.04)) * 90).toFixed(1) + '%'));
+    if (footR && footR.top < vh) {
+      const p = clamp((vh - footR.top) / (footR.height * 0.9));
+      const q = Math.round(p * 200);
+      if (q !== lastFoot) {
+        lastFoot = q;
+        letters.forEach((l, i) => l.style.setProperty('--fy', ((1 - clamp(p * 1.4 - i * 0.04)) * 90).toFixed(1) + '%'));
+      }
     }
-    requestAnimationFrame(frame);
+
+    // Nur weiterlaufen, solange sich etwas bewegt
+    if (dy !== 0 || Math.abs(vel) > 0.05) requestAnimationFrame(frame);
+    else running = false;
   }
-  requestAnimationFrame(frame);
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', kick);
+  kick();
 })();
 
 /* Leistungen: Beschreibung beim Überfahren */
